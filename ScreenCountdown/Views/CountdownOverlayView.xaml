@@ -31,16 +31,22 @@
     </i:Interaction.Triggers>
 
     <Window.Resources>
-        <!-- 胶囊玻璃体:上亮下深的深色渐变(半透明,纯 WPF 实现保证渲染可靠) -->
+        <!-- 胶囊玻璃体:近黑深蓝渐变(灵动岛质感,半透明,纯 WPF 实现保证渲染可靠) -->
         <LinearGradientBrush x:Key="CapsuleBrush" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#F02A3350" Offset="0" />
-            <GradientStop Color="#DC151A2C" Offset="0.6" />
-            <GradientStop Color="#C80E111E" Offset="1" />
+            <GradientStop Color="#F51E2234" Offset="0" />
+            <GradientStop Color="#F0131728" Offset="0.55" />
+            <GradientStop Color="#E40D0F1C" Offset="1" />
         </LinearGradientBrush>
 
-        <!-- 顶部内侧高光 -->
+        <!-- 顶部内侧高光(窄条,模拟顶缘弧面反光) -->
         <LinearGradientBrush x:Key="InnerLightBrush" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#2EFFFFFF" Offset="0" />
+            <GradientStop Color="#38FFFFFF" Offset="0" />
+            <GradientStop Color="#00FFFFFF" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- 顶缘亮边:勾出上轮廓的 rim light -->
+        <LinearGradientBrush x:Key="TopRimBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#66FFFFFF" Offset="0" />
             <GradientStop Color="#00FFFFFF" Offset="1" />
         </LinearGradientBrush>
     </Window.Resources>
@@ -83,48 +89,62 @@
         <!-- ============ 灵动岛胶囊主体 ============ -->
         <Border CornerRadius="37"
                 BorderThickness="1"
-                BorderBrush="#3DFFFFFF"
+                BorderBrush="#4D8FB8FF"
                 Background="{StaticResource CapsuleBrush}">
-            <Border.Effect>
-                <!-- 外侧柔和光晕 -->
-                <DropShadowEffect BlurRadius="22" ShadowDepth="3" Direction="270"
-                                  Opacity="0.5" Color="#7C4DFF" />
-            </Border.Effect>
 
             <Grid>
-                <!-- 顶部内侧高光(玻璃反光) -->
-                <Border Height="36"
-                        VerticalAlignment="Top"
-                        Margin="2,1,2,0"
-                        CornerRadius="36,36,18,18"
-                        Background="{StaticResource InnerLightBrush}"
-                        IsHitTestVisible="False" />
-
                 <!-- ============ 时间区 ============ -->
-                <StackPanel VerticalAlignment="Top" Margin="0,8,0,0" IsHitTestVisible="False">
-                    <!-- 状态小字 -->
-                    <TextBlock Text="{Binding StateText}"
-                               FontSize="9"
-                               Foreground="#8CFFFFFF"
-                               HorizontalAlignment="Center" />
+                <StackPanel VerticalAlignment="Top" Margin="0,9,0,0" IsHitTestVisible="False">
+                    <!-- 状态行:呼吸圆点 + 状态小字 -->
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center">
+                        <Ellipse Width="5" Height="5"
+                                 Fill="{Binding StateColor}"
+                                 VerticalAlignment="Center"
+                                 Margin="0,1,5,0">
+                            <Ellipse.Triggers>
+                                <EventTrigger RoutedEvent="Ellipse.Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever">
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                             From="1" To="0.35"
+                                                             Duration="0:0:1.1" AutoReverse="True">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseInOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Ellipse.Triggers>
+                        </Ellipse>
+                        <TextBlock Text="{Binding StateText}"
+                                   FontSize="9"
+                                   Foreground="#8CFFFFFF"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
 
-                    <!-- 大字号时间(青色柔光) -->
+                    <!-- 大字号时间(青色柔光,等宽数字防跳动) -->
                     <TextBlock Text="{Binding TimeText}"
                                FontFamily="Segoe UI Light"
-                               FontSize="28"
+                               FontSize="30"
                                FontWeight="Light"
                                Foreground="#F2FFFFFF"
-                               Margin="0,1,0,0"
+                               Margin="0,0,0,0"
+                               Typography.NumeralAlignment="Tabular"
                                HorizontalAlignment="Center">
                         <TextBlock.Effect>
-                            <DropShadowEffect BlurRadius="14" ShadowDepth="0" Opacity="0.8" Color="#18C8FF" />
+                            <DropShadowEffect BlurRadius="12" ShadowDepth="0" Opacity="0.65" Color="#18C8FF" />
                         </TextBlock.Effect>
                     </TextBlock>
                 </StackPanel>
 
                 <!-- ============ 极细渐变进度线 ============ -->
                 <Grid VerticalAlignment="Bottom" Margin="26,0,26,9" Height="2">
-                    <Border CornerRadius="1" Background="#24FFFFFF" />
+                    <Grid.Clip>
+                        <RectangleGeometry Rect="0,0,212,2" />
+                    </Grid.Clip>
+                    <Border CornerRadius="1" Background="#20FFFFFF" />
                     <Border CornerRadius="1"
                             HorizontalAlignment="Left"
                             Width="212"

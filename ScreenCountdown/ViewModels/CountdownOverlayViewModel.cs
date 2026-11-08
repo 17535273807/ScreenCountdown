@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Windows.Media;
 using MaterialDesignThemes.Wpf;
 using Prism.Commands;
 using Prism.Mvvm;
@@ -105,6 +106,17 @@ public class CountdownOverlayViewModel : BindableBase
         CountdownState.Paused => _loc["TipPaused"],
         CountdownState.Finished => _loc["TipFinished"],
         _ => _loc["TipIdle"]
+    };
+
+    /// <summary>
+    /// 状态指示圆点颜色:运行青色 / 暂停黄色 / 结束红色 / 就绪灰色。
+    /// </summary>
+    public Brush StateColor => _countdown.State switch
+    {
+        CountdownState.Running => new SolidColorBrush(Color.FromRgb(0x18, 0xC8, 0xFF)),
+        CountdownState.Paused => new SolidColorBrush(Color.FromRgb(0xFF, 0xD1, 0x66)),
+        CountdownState.Finished => new SolidColorBrush(Color.FromRgb(0xFF, 0x52, 0x52)),
+        _ => new SolidColorBrush(Color.FromArgb(0x59, 0xFF, 0xFF, 0xFF))
     };
 
     /// <summary>
@@ -280,10 +292,11 @@ public class CountdownOverlayViewModel : BindableBase
         {
             RaisePropertyChanged(nameof(Progress));
         }
-        // 状态变化 → 刷新状态小字与按钮图标
+        // 状态变化 → 刷新状态小字、圆点颜色与按钮图标
         else if (e.PropertyName == nameof(ICountdownService.State))
         {
             RaisePropertyChanged(nameof(StateText));
+            RaisePropertyChanged(nameof(StateColor));
             RaisePropertyChanged(nameof(StartPauseIconKind));
         }
     }
