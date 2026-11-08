@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 英文卫星资源 -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Screen Countdown</value>
+  </data>
+  <data name="MenuToggleVisibility" xml:space="preserve">
+    <value>Show / Hide</value>
+  </data>
+  <data name="MenuLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="MenuAutoStart" xml:space="preserve">
+    <value>Launch on startup</value>
+  </data>
+  <data name="MenuExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="BtnStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="BtnPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="BtnResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="BtnReset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="TipIdle" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="TipRunning" xml:space="preserve">
+    <value>Counting down</value>
+  </data>
+  <data name="TipPaused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="TipFinished" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="LangSystem" xml:space="preserve">
+    <value>System default</value>
+  </data>
+  <data name="LangChinese" xml:space="preserve">
+    <value>中文</value>
+  </data>
+  <data name="LangEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="ReminderDone" xml:space="preserve">
+    <value>Time's up!</value>
+  </data>
+  <data name="ReminderClickToStop" xml:space="preserve">
+    <value>Click anywhere to stop</value>
+  </data>
+</root>

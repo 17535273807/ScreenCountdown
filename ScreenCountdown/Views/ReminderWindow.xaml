@@ -1,0 +1,96 @@
+<Window x:Class="ScreenCountdown.Views.ReminderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Reminder"
+        Width="460"
+        Height="300"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Window.Resources>
+        <!-- 图标脉冲缩放动画 -->
+        <Storyboard x:Key="PulseStoryboard" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="BellScale"
+                             Storyboard.TargetProperty="ScaleX"
+                             From="1" To="1.18" Duration="0:0:0.55" AutoReverse="True">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="BellScale"
+                             Storyboard.TargetProperty="ScaleY"
+                             From="1" To="1.18" Duration="0:0:0.55" AutoReverse="True">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+    </Window.Resources>
+
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Window.Loaded">
+            <BeginStoryboard Storyboard="{StaticResource PulseStoryboard}" />
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Grid>
+        <!-- 中央弹框卡片 -->
+        <Border Width="420"
+                Height="220"
+                CornerRadius="24"
+                Background="#F8161826"
+                BorderBrush="#2EFFFFFF"
+                BorderThickness="1"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="40" ShadowDepth="6" Direction="270" Opacity="0.6" Color="#7C4DFF" />
+            </Border.Effect>
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                <!-- 闹铃图标(脉冲缩放) -->
+                <materialDesign:PackIcon Kind="BellRingOutline"
+                                         Width="56" Height="56"
+                                         Foreground="#FF5252"
+                                         HorizontalAlignment="Center"
+                                         Margin="0,0,0,14">
+                    <materialDesign:PackIcon.RenderTransform>
+                        <ScaleTransform x:Name="BellScale" CenterX="28" CenterY="28" />
+                    </materialDesign:PackIcon.RenderTransform>
+                    <materialDesign:PackIcon.Effect>
+                        <DropShadowEffect BlurRadius="16" ShadowDepth="0" Opacity="0.85" Color="#FF5252" />
+                    </materialDesign:PackIcon.Effect>
+                </materialDesign:PackIcon>
+
+                <!-- 提醒标题 -->
+                <TextBlock x:Name="TitleText"
+                           Text="时间到!"
+                           FontSize="26"
+                           FontWeight="SemiBold"
+                           Foreground="#F2FFFFFF"
+                           HorizontalAlignment="Center">
+                    <TextBlock.Effect>
+                        <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.7" Color="#18C8FF" />
+                    </TextBlock.Effect>
+                </TextBlock>
+
+                <!-- 提示语 -->
+                <TextBlock x:Name="HintText"
+                           Text="点击任意位置停止提醒"
+                           FontSize="12"
+                           Foreground="#99FFFFFF"
+                           HorizontalAlignment="Center"
+                           Margin="0,10,0,0" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
