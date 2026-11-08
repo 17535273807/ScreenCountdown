@@ -156,6 +156,23 @@ public class TrayService : ITrayService, IDisposable
         };
         menu.Items.Add(CreateIconItem(loc["MenuAutoStart"], PackIconKind.Power, autoStartItem));
 
+        // ============ 语音播报(勾选项) ============
+        var voiceReminderItem = new MenuItem
+        {
+            Header = loc["MenuVoiceReminder"],
+            Foreground = Brushes.White,
+            Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
+            IsCheckable = true,
+            IsChecked = settings.SoundReminder
+        };
+        voiceReminderItem.Click += (_, _) =>
+        {
+            // 记录并持久化语音播报开关
+            settings.SoundReminder = voiceReminderItem.IsChecked;
+            _container.Resolve<ISettingsService>().SaveNow();
+        };
+        menu.Items.Add(CreateIconItem(loc["MenuVoiceReminder"], PackIconKind.RecordVoiceOver, voiceReminderItem));
+
         // 退出
         menu.Items.Add(CreateSeparator());
         menu.Items.Add(CreateItem(loc["MenuExit"], PackIconKind.ExitToApp,
@@ -176,6 +193,19 @@ public class TrayService : ITrayService, IDisposable
         }
 
         _icon.ContextMenu = CreateMenu();
+    }
+
+    /// <inheritdoc />
+    public void SetTooltip(string tooltip)
+    {
+        // 托盘未初始化时跳过
+        if (_icon is null)
+        {
+            return;
+        }
+
+        // 更新悬浮提示文本
+        _icon.ToolTipText = tooltip;
     }
 
     // ---------- 菜单项构建辅助 ----------

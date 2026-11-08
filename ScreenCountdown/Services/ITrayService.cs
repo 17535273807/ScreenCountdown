@@ -23,6 +23,12 @@ public interface ITrayService
     ContextMenu CreateMenu(bool includeVisibilityToggle = true);
 
     /// <summary>
+    /// 更新托盘图标的悬浮提示文本(如展示语音监听状态)。
+    /// </summary>
+    /// <param name="tooltip">提示文本</param>
+    void SetTooltip(string tooltip);
+
+    /// <summary>
     /// 请求显示/隐藏悬浮窗。
     /// </summary>
     event EventHandler? ToggleVisibilityRequested;

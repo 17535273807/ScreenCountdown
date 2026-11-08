@@ -53,33 +53,40 @@ public partial class CountdownOverlayView : Window
     }
 
     /// <summary>
-    /// 恢复上次窗口位置(校验落在虚拟屏幕内,否则回到右上角默认位)。
+    /// 恢复窗口位置:首次运行(或未记录过位置)显示在主屏正中,否则恢复上次位置(校验在屏幕内)。
     /// </summary>
     private void RestorePosition()
     {
-        var settings = ContainerLocator.Container.Resolve<ISettingsService>().Settings;
+        var settings = ContainerLocator.Container.Resolve<ISettingsService>();
+
+        // 首次运行或位置未记录 → 主工作区正中
+        if (settings.IsFirstRun || double.IsNaN(settings.Settings.WindowX))
+        {
+            Left = SystemParameters.WorkArea.Left + (SystemParameters.WorkArea.Width - Width) / 2;
+            Top = SystemParameters.WorkArea.Top + (SystemParameters.WorkArea.Height - Height) / 2;
+            return;
+        }
 
         // 位置有效且在虚拟屏幕范围内才恢复
         var virtualLeft = SystemParameters.VirtualScreenLeft;
         var virtualTop = SystemParameters.VirtualScreenTop;
         var withinScreen =
-            !double.IsNaN(settings.WindowX) &&
-            settings.WindowX >= virtualLeft - Width &&
-            settings.WindowX <= virtualLeft + SystemParameters.VirtualScreenWidth &&
-            settings.WindowY >= virtualTop - Height &&
-            settings.WindowY <= virtualTop + SystemParameters.VirtualScreenHeight;
+            settings.Settings.WindowX >= virtualLeft - Width &&
+            settings.Settings.WindowX <= virtualLeft + SystemParameters.VirtualScreenWidth &&
+            settings.Settings.WindowY >= virtualTop - Height &&
+            settings.Settings.WindowY <= virtualTop + SystemParameters.VirtualScreenHeight;
 
         if (withinScreen)
         {
             // 恢复记忆位置
-            Left = settings.WindowX;
-            Top = settings.WindowY;
+            Left = settings.Settings.WindowX;
+            Top = settings.Settings.WindowY;
         }
         else
         {
-            // 默认停在主工作区右上角
-            Left = SystemParameters.WorkArea.Right - Width - 24;
-            Top = SystemParameters.WorkArea.Top + 60;
+            // 位置失效(如拔掉扩展屏)→ 主工作区正中
+            Left = SystemParameters.WorkArea.Left + (SystemParameters.WorkArea.Width - Width) / 2;
+            Top = SystemParameters.WorkArea.Top + (SystemParameters.WorkArea.Height - Height) / 2;
         }
     }
 

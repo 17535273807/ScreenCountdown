@@ -1,8 +1,14 @@
-﻿################################################################################
-# 此 .gitignore 文件已由 Microsoft(R) Visual Studio 自动创建。
-################################################################################
+﻿# 构建产物
+bin/
+obj/
+publish/
 
-/.vs/ScreenCountdown.slnx
-/ScreenCountdown/bin/Debug
-/ScreenCountdown/obj
-/.vs/ProjectEvaluation
+# IDE
+.vs/
+*.user
+
+# 打包输出
+打包/安装包/
+
+# 运行日志
+*.log

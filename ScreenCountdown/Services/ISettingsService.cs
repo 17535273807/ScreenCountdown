@@ -13,6 +13,11 @@ public interface ISettingsService
     AppSettings Settings { get; }
 
     /// <summary>
+    /// 是否为首次运行(启动时配置文件不存在)。
+    /// </summary>
+    bool IsFirstRun { get; }
+
+    /// <summary>
     /// 立即落盘保存(跳过防抖)。
     /// </summary>
     void SaveNow();

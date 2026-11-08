@@ -8,9 +8,9 @@ namespace ScreenCountdown.Models;
 public class AppSettings : INotifyPropertyChanged
 {
     /// <summary>
-    /// 倒计时总时长(秒),范围 1 秒 ~ 24 小时。
+    /// 倒计时总时长(秒),默认 20 分钟,范围 1 秒 ~ 24 小时。
     /// </summary>
-    private int _durationSeconds = 25 * 60;
+    private int _durationSeconds = 20 * 60;
 
     /// <summary>
     /// 界面语言代码:"" 跟随系统 / "zh-CN" / "en-US"。
@@ -18,9 +18,14 @@ public class AppSettings : INotifyPropertyChanged
     private string _language = string.Empty;
 
     /// <summary>
-    /// 开机自动启动。
+    /// 是否开机自动启动(默认开启,首次运行即写注册表)。
     /// </summary>
-    private bool _autoStart;
+    private bool _autoStart = true;
+
+    /// <summary>
+    /// 到点是否启用语音播报(默认关闭)。
+    /// </summary>
+    private bool _soundReminder;
 
     /// <summary>
     /// 悬浮窗上次关闭时的 X 坐标(double.NaN 表示未记录)。
@@ -57,6 +62,15 @@ public class AppSettings : INotifyPropertyChanged
     {
         get => _autoStart;
         set => SetField(ref _autoStart, value);
+    }
+
+    /// <summary>
+    /// 到点是否启用语音播报(默认关闭)。
+    /// </summary>
+    public bool SoundReminder
+    {
+        get => _soundReminder;
+        set => SetField(ref _soundReminder, value);
     }
 
     /// <summary>

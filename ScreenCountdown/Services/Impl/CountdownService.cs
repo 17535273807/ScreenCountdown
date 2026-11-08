@@ -20,14 +20,14 @@ public class CountdownService : ICountdownService
     private readonly Stopwatch _stopwatch = new();
 
     /// <summary>
-    /// 当前设定的总时长。
+    /// 当前设定的总时长(默认 20 分钟)。
     /// </summary>
-    private TimeSpan _total = TimeSpan.FromMinutes(25);
+    private TimeSpan _total = TimeSpan.FromMinutes(20);
 
     /// <summary>
     /// 剩余时间缓存。
     /// </summary>
-    private TimeSpan _remaining = TimeSpan.FromMinutes(25);
+    private TimeSpan _remaining = TimeSpan.FromMinutes(20);
 
     /// <summary>
     /// 运行状态缓存。

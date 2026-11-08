@@ -2,12 +2,15 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 带 Windows SDK 版本后缀以启用 WinRT(语音识别 + 自然语音合成) -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>ScreenCountdown</RootNamespace>
     <AssemblyName>ScreenCountdown</AssemblyName>
+    <!-- 应用图标(exe 与窗口图标) -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- JSON 源生成上下文所需 -->
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>

@@ -20,6 +20,11 @@ public class ReminderService : IReminderService
     private readonly ILocalizationService _loc;
 
     /// <summary>
+    /// 设置服务(读取语音播报开关)。
+    /// </summary>
+    private readonly ISettingsService _settingsService;
+
+    /// <summary>
     /// 当前提醒弹窗(存在即提醒中)。
     /// </summary>
     private ReminderWindow? _reminderWindow;
@@ -43,9 +48,11 @@ public class ReminderService : IReminderService
     /// 构造:初始化自动停止定时器。
     /// </summary>
     /// <param name="loc">多语言服务</param>
-    public ReminderService(ILocalizationService loc)
+    /// <param name="settingsService">设置服务</param>
+    public ReminderService(ILocalizationService loc, ISettingsService settingsService)
     {
         _loc = loc;
+        _settingsService = settingsService;
 
         // 自动停止定时器:12 秒后强制结束提醒
         _autoStopTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(12) };
@@ -66,6 +73,9 @@ public class ReminderService : IReminderService
         // 置提醒标志并启动提醒
         _isReminding = true;
         RaiseChanged();
+
+        // TTS 语音播报(后台线程,失败静默)
+        SpeakAnnouncement();
 
         // 屏幕正中弹窗(UI 线程创建)
         ShowReminderWindow();
@@ -111,6 +121,63 @@ public class ReminderService : IReminderService
             () => StopReminder());
         _reminderWindow.Closed += (_, _) => _reminderWindow = null;
         _reminderWindow.Show();
+    }
+
+    /// <summary>
+    /// 用 TTS 播报提醒文案:优先 WinRT"Natural"自然语音,失败静默(无声卡/无引擎不崩溃)。
+    /// </summary>
+    private void SpeakAnnouncement()
+    {
+        // 后台线程播报,避免阻塞 UI;开关关闭则直接跳过
+        if (!_settingsService.Settings.SoundReminder)
+        {
+            return;
+        }
+
+        Task.Run(async () =>
+        {
+            try
+            {
+                // 建合成器并挑选声音
+                using var synth = new Windows.Media.SpeechSynthesis.SpeechSynthesizer();
+                var lang = System.Globalization.CultureInfo.CurrentUICulture.Name;
+
+                // 优先:当前语言的 Natural 自然语音 → 当前语言任意语音 → 系统默认
+                var voices = Windows.Media.SpeechSynthesis.SpeechSynthesizer.AllVoices;
+                var voice = voices.FirstOrDefault(v =>
+                                v.Language.StartsWith(lang, StringComparison.OrdinalIgnoreCase) &&
+                                v.Description.Contains("Natural", StringComparison.OrdinalIgnoreCase))
+                            ?? voices.FirstOrDefault(v =>
+                                v.Language.StartsWith(lang, StringComparison.OrdinalIgnoreCase))
+                            ?? voices.FirstOrDefault();
+                if (voice is not null)
+                {
+                    synth.Voice = voice;
+                }
+
+                // 语速稍放慢,听感更从容
+                synth.Options.SpeakingRate = 0.9;
+
+                // 合成音频流并交给 WinRT 播放器播放
+                using var ttsStream = await synth.SynthesizeTextToStreamAsync(_loc["ReminderDone"]);
+                var player = new Windows.Media.Playback.MediaPlayer
+                {
+                    Source = Windows.Media.Core.MediaSource.CreateFromStream(ttsStream, "audio/wav")
+                };
+
+                // 等待播放结束再释放播放器
+                var finished = new TaskCompletionSource();
+                player.MediaEnded += (_, _) => finished.TrySetResult();
+                player.MediaFailed += (_, _) => finished.TrySetResult();
+                player.Play();
+                await finished.Task;
+                player.Dispose();
+            }
+            catch (Exception)
+            {
+                // 无声卡 / 无 TTS 引擎等场景静默忽略
+            }
+        });
     }
 
     /// <summary>

@@ -16,6 +16,11 @@ public class SettingsService : ISettingsService
     private readonly DispatcherTimer _debounceTimer;
 
     /// <summary>
+    /// 是否为首次运行(加载时配置文件不存在)。
+    /// </summary>
+    public bool IsFirstRun { get; }
+
+    /// <summary>
     /// JSON 序列化选项:缩进美化,便于人工排查;允许 NaN 字面量(未记录的窗口坐标)。
     /// </summary>
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -43,8 +48,10 @@ public class SettingsService : ISettingsService
     /// </summary>
     public SettingsService()
     {
-        // 加载持久化的设置(不存在则用默认值)
-        Settings = Load();
+        // 加载持久化的设置(不存在则用默认值,并标记首次运行)
+        var (loaded, exists) = Load();
+        Settings = loaded;
+        IsFirstRun = !exists;
 
         // 防抖定时器:500ms 内无新保存请求才真正写盘
         _debounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -90,32 +97,32 @@ public class SettingsService : ISettingsService
     /// <summary>
     /// 从磁盘加载设置;文件不存在或损坏时返回默认设置。
     /// </summary>
-    /// <returns>加载到的设置对象</returns>
-    private static AppSettings Load()
+    /// <returns>加载到的设置对象,以及配置文件是否存在</returns>
+    private static (AppSettings Settings, bool Exists) Load()
     {
-        try
+        // 文件存在才尝试反序列化
+        if (File.Exists(SettingsFilePath))
         {
-            // 文件存在才尝试反序列化
-            if (File.Exists(SettingsFilePath))
+            try
             {
                 var json = File.ReadAllText(SettingsFilePath);
                 var loaded = JsonSerializer.Deserialize<AppSettings>(json);
                 if (loaded is not null)
                 {
-                    return loaded;
+                    return (loaded, true);
                 }
             }
-        }
-        catch (IOException)
-        {
-            // 读取失败时退回默认设置
-        }
-        catch (System.Text.Json.JsonException)
-        {
-            // JSON 损坏时退回默认设置
+            catch (IOException)
+            {
+                // 读取失败时退回默认设置
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                // JSON 损坏时退回默认设置
+            }
         }
 
-        // 默认设置
-        return new AppSettings();
+        // 默认设置(文件不存在 = 首次运行)
+        return (new AppSettings(), false);
     }
 }

@@ -25,6 +25,9 @@
   <data name="MenuAutoStart" xml:space="preserve">
     <value>开机自启</value>
   </data>
+  <data name="MenuVoiceReminder" xml:space="preserve">
+    <value>语音播报</value>
+  </data>
   <data name="MenuExit" xml:space="preserve">
     <value>退出</value>
   </data>
