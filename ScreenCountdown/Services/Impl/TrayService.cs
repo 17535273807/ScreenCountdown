@@ -93,11 +93,8 @@ public class TrayService : ITrayService, IDisposable
         var settings = _container.Resolve<ISettingsService>().Settings;
 
         // 半透明深色菜单贴合毛玻璃风格;ThemeAssist 强制子菜单弹层也走深色(否则二级弹层是白底)
-        var menu = new ContextMenu
-        {
-            Background = new SolidColorBrush(Color.FromArgb(240, 24, 26, 38)),
-            Foreground = Brushes.White
-        };
+        // 外观(圆角玻璃、配色、动画)统一由 App 资源中的隐式菜单模板控制
+        var menu = new ContextMenu();
         ThemeAssist.SetTheme(menu, BaseTheme.Dark);
 
         // 显隐(悬浮窗自身菜单不含此项)
@@ -121,8 +118,6 @@ public class TrayService : ITrayService, IDisposable
             var item = new MenuItem
             {
                 Header = name,
-                Foreground = Brushes.White,
-                Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
                 IsCheckable = true,
                 IsChecked = settings.Language == langCode
             };
@@ -141,8 +136,6 @@ public class TrayService : ITrayService, IDisposable
         var autoStartItem = new MenuItem
         {
             Header = loc["MenuAutoStart"],
-            Foreground = Brushes.White,
-            Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
             IsCheckable = true,
             IsChecked = settings.AutoStart
         };
@@ -160,8 +153,6 @@ public class TrayService : ITrayService, IDisposable
         var voiceReminderItem = new MenuItem
         {
             Header = loc["MenuVoiceReminder"],
-            Foreground = Brushes.White,
-            Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
             IsCheckable = true,
             IsChecked = settings.SoundReminder
         };

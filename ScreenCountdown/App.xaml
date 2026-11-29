@@ -10,6 +10,162 @@
                 <materialDesign:BundledTheme BaseTheme="Light" PrimaryColor="DeepPurple" SecondaryColor="Cyan" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- ===== 自绘玻璃风格菜单(与悬浮胶囊同款质感,托盘与悬浮窗右键共用) ===== -->
+
+            <!-- 菜单容器:圆角玻璃底 + 柔光描边 + 打开时淡入上浮 -->
+            <Style TargetType="ContextMenu">
+                <Setter Property="Foreground" Value="#F2FFFFFF" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContextMenu">
+                            <Border x:Name="Bd"
+                                    Margin="10"
+                                    Padding="6"
+                                    CornerRadius="14"
+                                    BorderThickness="1"
+                                    BorderBrush="#4D8FB8FF"
+                                    Background="#F51E2234"
+                                    RenderTransformOrigin="0,1">
+                                <Border.RenderTransform>
+                                    <TranslateTransform x:Name="Slide" Y="6" />
+                                </Border.RenderTransform>
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.5" Color="#7C4DFF" />
+                                </Border.Effect>
+                                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <!-- 打开时淡入 + 轻微上浮 -->
+                                <Trigger Property="IsOpen" Value="True">
+                                    <Setter TargetName="Bd" Property="Opacity" Value="1" />
+                                    <Trigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="Bd"
+                                                                 Storyboard.TargetProperty="Opacity"
+                                                                 From="0" To="1" Duration="0:0:0.15" />
+                                                <DoubleAnimation Storyboard.TargetName="Slide"
+                                                                 Storyboard.TargetProperty="Y"
+                                                                 From="10" To="0" Duration="0:0:0.18">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <QuadraticEase EasingMode="EaseOut" />
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </Trigger.EnterActions>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- 菜单条目:圆角悬停高亮 + 图标 / 勾选 / 子菜单箭头;子菜单弹层同为玻璃风格 -->
+            <Style TargetType="MenuItem">
+                <Setter Property="Foreground" Value="#F2FFFFFF" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="MenuItem">
+                            <Grid>
+                                <!-- 子菜单弹层(向右弹出,同款玻璃底) -->
+                                <Popup x:Name="PART_Popup"
+                                       AllowsTransparency="True"
+                                       Placement="Right"
+                                       VerticalOffset="-8"
+                                       IsOpen="{TemplateBinding IsSubmenuOpen}"
+                                       Focusable="False"
+                                       PopupAnimation="Fade">
+                                    <Border Margin="10,0,10,10"
+                                            Padding="6"
+                                            CornerRadius="14"
+                                            BorderThickness="1"
+                                            BorderBrush="#4D8FB8FF"
+                                            Background="#F51E2234">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.5" Color="#7C4DFF" />
+                                        </Border.Effect>
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                    </Border>
+                                </Popup>
+
+                                <!-- 条目本体:圆角悬停高亮 -->
+                                <Border x:Name="Bd"
+                                        CornerRadius="10"
+                                        Padding="10,7"
+                                        Background="Transparent">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ContentPresenter x:Name="IconPres"
+                                                          ContentSource="Icon"
+                                                          VerticalAlignment="Center"
+                                                          Margin="0,0,8,0" />
+                                        <ContentPresenter Grid.Column="1"
+                                                          ContentSource="Header"
+                                                          VerticalAlignment="Center"
+                                                          RecognizesAccessKey="True" />
+                                        <!-- 勾选标记 -->
+                                        <materialDesign:PackIcon x:Name="CheckIcon"
+                                                                 Grid.Column="2"
+                                                                 Kind="Check"
+                                                                 Width="12" Height="12"
+                                                                 Foreground="#18C8FF"
+                                                                 VerticalAlignment="Center"
+                                                                 Visibility="Collapsed" />
+                                        <!-- 子菜单箭头 -->
+                                        <materialDesign:PackIcon x:Name="ArrowIcon"
+                                                                 Grid.Column="2"
+                                                                 Kind="ChevronRight"
+                                                                 Width="12" Height="12"
+                                                                 Foreground="#99FFFFFF"
+                                                                 VerticalAlignment="Center"
+                                                                 Visibility="Collapsed" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <!-- 悬停:青色胶囊高亮 -->
+                                <Trigger Property="IsHighlighted" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#5918C8FF" />
+                                </Trigger>
+                                <!-- 勾选项显示对勾 -->
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="CheckIcon" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                                <!-- 含子菜单的条目显示箭头 -->
+                                <Trigger Property="Role" Value="SubMenuHeader">
+                                    <Setter TargetName="ArrowIcon" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="CheckIcon" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <!-- 顶层条目:子菜单从下方弹出 -->
+                                <Trigger Property="Role" Value="TopLevelHeader">
+                                    <Setter TargetName="PART_Popup" Property="Placement" Value="Bottom" />
+                                    <Setter TargetName="PART_Popup" Property="VerticalOffset" Value="0" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- 菜单分隔线 -->
+            <Style TargetType="Separator">
+                <Setter Property="Height" Value="1" />
+                <Setter Property="Margin" Value="10,4" />
+                <Setter Property="Background" Value="#26FFFFFF" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Separator">
+                            <Border Height="1" Background="{TemplateBinding Background}" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </prism:PrismApplication>
