@@ -7,7 +7,7 @@
         prism:ViewModelLocator.AutoWireViewModel="True"
         Title="ScreenCountdown"
         Width="264"
-        Height="74"
+        Height="136"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -20,7 +20,7 @@
         LocationChanged="Window_LocationChanged"
         Closing="Window_Closing">
 
-    <!-- 交互触发器:悬停展开 / 离开收起(命令在 VM) -->
+    <!-- 交互触发器:悬停展开 / 离开收起(命令在 VM;胶囊伸缩动画在下方样式中) -->
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="MouseEnter">
             <prism:InvokeCommandAction Command="{Binding ExpandCommand}" />
@@ -37,259 +37,352 @@
             <GradientStop Color="#F0131728" Offset="0.55" />
             <GradientStop Color="#E40D0F1C" Offset="1" />
         </LinearGradientBrush>
-
-        <!-- 顶部内侧高光(窄条,模拟顶缘弧面反光) -->
-        <LinearGradientBrush x:Key="InnerLightBrush" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#38FFFFFF" Offset="0" />
-            <GradientStop Color="#00FFFFFF" Offset="1" />
-        </LinearGradientBrush>
-
-        <!-- 顶缘亮边:勾出上轮廓的 rim light -->
-        <LinearGradientBrush x:Key="TopRimBrush" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#66FFFFFF" Offset="0" />
-            <GradientStop Color="#00FFFFFF" Offset="1" />
-        </LinearGradientBrush>
     </Window.Resources>
 
-    <!-- 窗口高度随展开状态平滑变化 -->
-    <Window.Style>
-        <Style TargetType="Window">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsExpanded}" Value="True">
-                    <DataTrigger.EnterActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="Height"
-                                                 To="136" Duration="0:0:0.22">
-                                    <DoubleAnimation.EasingFunction>
-                                        <QuadraticEase EasingMode="EaseOut" />
-                                    </DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </DataTrigger.EnterActions>
-                    <DataTrigger.ExitActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="Height"
-                                                 To="74" Duration="0:0:0.22">
-                                    <DoubleAnimation.EasingFunction>
-                                        <QuadraticEase EasingMode="EaseOut" />
-                                    </DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </DataTrigger.ExitActions>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-    </Window.Style>
-
     <Grid>
-        <!-- ============ 灵动岛胶囊主体 ============ -->
-        <Border CornerRadius="37"
+        <!-- ============ 灵动岛胶囊主体 ============
+             窗口尺寸固定为展开态(264x136),窗口内透明区域不拦截鼠标;
+             胶囊本体在窗口内伸缩:收起 150x48(圆角 24 即完整胶囊)→ 展开 264x136。
+             水平始终居中,所以展开时胶囊中心点不动。 -->
+        <Border x:Name="Capsule"
+                CornerRadius="30"
                 BorderThickness="1"
                 BorderBrush="#4D8FB8FF"
-                Background="{StaticResource CapsuleBrush}">
+                Background="{StaticResource CapsuleBrush}"
+                ClipToBounds="True"
+                HorizontalAlignment="Center">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Width" Value="78" />
+                    <Setter Property="Height" Value="52" />
+                    <Style.Triggers>
+                        <!-- 展开:胶囊尺寸平滑变大(只设目标值,从当前值过渡) -->
+                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                         To="264" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction>
+                                                <QuadraticEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetProperty="Height"
+                                                         To="104" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction>
+                                                <QuadraticEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <!-- 收起:胶囊尺寸平滑变小(与上方 Style 的收起尺寸保持一致) -->
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                         To="78" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction>
+                                                <QuadraticEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetProperty="Height"
+                                                         To="52" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction>
+                                                <QuadraticEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
 
             <Grid>
-                <!-- ============ 时间区 ============ -->
-                <StackPanel VerticalAlignment="Top" Margin="0,9,0,0" IsHitTestVisible="False">
-                    <!-- 状态行:呼吸圆点 + 状态小字 -->
-                    <StackPanel Orientation="Horizontal"
-                                HorizontalAlignment="Center">
-                        <Ellipse Width="5" Height="5"
-                                 Fill="{Binding StateColor}"
-                                 VerticalAlignment="Center"
-                                 Margin="0,1,5,0">
-                            <Ellipse.Triggers>
-                                <EventTrigger RoutedEvent="Ellipse.Loaded">
-                                    <BeginStoryboard>
-                                        <Storyboard RepeatBehavior="Forever">
-                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                             From="1" To="0.35"
-                                                             Duration="0:0:1.1" AutoReverse="True">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <SineEase EasingMode="EaseInOut" />
-                                                </DoubleAnimation.EasingFunction>
-                                            </DoubleAnimation>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </EventTrigger>
-                            </Ellipse.Triggers>
-                        </Ellipse>
-                        <TextBlock Text="{Binding StateText}"
-                                   FontSize="9"
-                                   Foreground="#8CFFFFFF"
-                                   VerticalAlignment="Center" />
-                    </StackPanel>
-
-                    <!-- 大字号时间(青色柔光,等宽数字防跳动) -->
-                    <TextBlock Text="{Binding TimeText}"
-                               FontFamily="Segoe UI Light"
-                               FontSize="30"
-                               FontWeight="Light"
-                               Foreground="#F2FFFFFF"
-                               Margin="0,0,0,0"
-                               Typography.NumeralAlignment="Tabular"
-                               HorizontalAlignment="Center">
-                        <TextBlock.Effect>
-                            <DropShadowEffect BlurRadius="12" ShadowDepth="0" Opacity="0.65" Color="#18C8FF" />
-                        </TextBlock.Effect>
-                    </TextBlock>
-                </StackPanel>
-
-                <!-- ============ 极细渐变进度线 ============ -->
-                <Grid VerticalAlignment="Bottom" Margin="26,0,26,9" Height="2">
-                    <Grid.Clip>
-                        <RectangleGeometry Rect="0,0,212,2" />
-                    </Grid.Clip>
-                    <Border CornerRadius="1" Background="#20FFFFFF" />
-                    <Border CornerRadius="1"
-                            HorizontalAlignment="Left"
-                            Width="212"
-                            RenderTransformOrigin="0,0.5">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#18C8FF" />
-                                <GradientStop Color="#7C4DFF" Offset="1" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Border.RenderTransform>
-                            <ScaleTransform ScaleX="{Binding Progress}" />
-                        </Border.RenderTransform>
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.7" Color="#18C8FF" />
-                        </Border.Effect>
-                    </Border>
-                </Grid>
-
-                <!-- ============ 悬停展开操作行 ============ -->
-                <StackPanel x:Name="ActionsPanel"
-                            VerticalAlignment="Bottom"
-                            Margin="0,0,0,14"
-                            Orientation="Horizontal"
-                            HorizontalAlignment="Center">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                            <Setter Property="Opacity" Value="0" />
+                <!-- ============ 收起层:只显示时间数字 ============ -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Opacity" Value="1" />
+                            <Setter Property="IsHitTestVisible" Value="False" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsExpanded}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible" />
                                     <DataTrigger.EnterActions>
                                         <BeginStoryboard>
                                             <Storyboard>
                                                 <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                                 From="0" To="1" Duration="0:0:0.18" />
+                                                                 To="0" Duration="0:0:0.1" />
                                             </Storyboard>
                                         </BeginStoryboard>
                                     </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                 To="1" Duration="0:0:0.12" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.ExitActions>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </StackPanel.Style>
+                    </Grid.Style>
 
-                    <!-- 开始 / 暂停 / 继续 -->
-                    <Button Command="{Binding StartPauseCommand}"
-                            Width="34" Height="34"
-                            Margin="0,0,14,0"
-                            ToolTip="{Binding Loc[BtnStart]}">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Grid Background="Transparent">
-                                    <Ellipse x:Name="Bg" Fill="#33FFFFFF" Stroke="#22FFFFFF" StrokeThickness="1" />
-                                    <materialDesign:PackIcon Kind="{Binding StartPauseIconKind}"
-                                                             Width="16" Height="16"
-                                                             Foreground="#F2FFFFFF"
-                                                             HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Grid>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Bg" Property="Fill" Value="#5918C8FF" />
-                                    </Trigger>
-                                    <Trigger Property="IsPressed" Value="True">
-                                        <Setter TargetName="Bg" Property="Fill" Value="#887C4DFF" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
+                    <!-- 收起态内容:状态行(呼吸点 + 状态字) + 时间数字 -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                        <!-- 状态行 -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Ellipse Width="4" Height="4"
+                                     Fill="{Binding StateColor}"
+                                     VerticalAlignment="Center"
+                                     Margin="0,1,4,0">
+                                <Ellipse.Triggers>
+                                    <EventTrigger RoutedEvent="Ellipse.Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard RepeatBehavior="Forever">
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                 From="1" To="0.35"
+                                                                 Duration="0:0:1.1" AutoReverse="True">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <SineEase EasingMode="EaseInOut" />
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Ellipse.Triggers>
+                            </Ellipse>
+                            <TextBlock Text="{Binding StateText}"
+                                       FontSize="8"
+                                       Foreground="#99FFFFFF"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
 
-                    <!-- 重置 -->
-                    <Button Command="{Binding ResetCommand}"
-                            Width="34" Height="34"
-                            Margin="0,0,14,0"
-                            ToolTip="{Binding Loc[BtnReset]}">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Grid Background="Transparent">
-                                    <Ellipse x:Name="Bg" Fill="#33FFFFFF" Stroke="#22FFFFFF" StrokeThickness="1" />
-                                    <materialDesign:PackIcon Kind="Restart"
-                                                             Width="14" Height="14"
-                                                             Foreground="#D9FFFFFF"
-                                                             HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Grid>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Bg" Property="Fill" Value="#5918C8FF" />
-                                    </Trigger>
-                                    <Trigger Property="IsPressed" Value="True">
-                                        <Setter TargetName="Bg" Property="Fill" Value="#887C4DFF" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
-
-                    <!-- 时长编辑:时 / 分 / 秒,改动即时生效 -->
-                    <Border Width="1" Height="26"
-                            Background="#26FFFFFF"
-                            Margin="2,0,12,0"
-                            VerticalAlignment="Center" />
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <!-- 时 -->
-                        <TextBox Text="{Binding Hours, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="30" Height="26"
-                                 TextAlignment="Center"
-                                 FontSize="12"
-                                 Background="#1FFFFFFF"
-                                 Foreground="#F2FFFFFF"
-                                 BorderBrush="#2EFFFFFF"
-                                 CaretBrush="White" />
-                        <TextBlock Text="h" FontSize="10" Foreground="#8CFFFFFF"
-                                   Margin="3,0,8,0" VerticalAlignment="Center" />
-                        <!-- 分 -->
-                        <TextBox Text="{Binding Minutes, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="30" Height="26"
-                                 TextAlignment="Center"
-                                 FontSize="12"
-                                 Background="#1FFFFFFF"
-                                 Foreground="#F2FFFFFF"
-                                 BorderBrush="#2EFFFFFF"
-                                 CaretBrush="White" />
-                        <TextBlock Text="m" FontSize="10" Foreground="#8CFFFFFF"
-                                   Margin="3,0,8,0" VerticalAlignment="Center" />
-                        <!-- 秒 -->
-                        <TextBox Text="{Binding Seconds, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="30" Height="26"
-                                 TextAlignment="Center"
-                                 FontSize="12"
-                                 Background="#1FFFFFFF"
-                                 Foreground="#F2FFFFFF"
-                                 BorderBrush="#2EFFFFFF"
-                                 CaretBrush="White" />
-                        <TextBlock Text="s" FontSize="10" Foreground="#8CFFFFFF"
-                                   Margin="3,0,0,0" VerticalAlignment="Center" />
+                        <!-- 时间数字(青色柔光,等宽数字防跳动) -->
+                        <TextBlock Text="{Binding TimeText}"
+                                   FontFamily="Segoe UI Light"
+                                   FontSize="22"
+                                   FontWeight="Light"
+                                   Foreground="#F2FFFFFF"
+                                   Margin="0,1,0,0"
+                                   Typography.NumeralAlignment="Tabular"
+                                   HorizontalAlignment="Center">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="9" ShadowDepth="0" Opacity="0.6" Color="#18C8FF" />
+                            </TextBlock.Effect>
+                        </TextBlock>
                     </StackPanel>
-                </StackPanel>
+                </Grid>
 
-                <!-- ============ 到点提醒闪烁层 ============ -->
-                <Border x:Name="FlashBorder"
-                        CornerRadius="37"
-                        BorderThickness="2"
+                <!-- ============ 展开层:状态 / 时间 / 进度线 / 操作行(悬停才可见可点) ============ -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Opacity" Value="0" />
+                            <Setter Property="IsHitTestVisible" Value="False" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                    <Setter Property="IsHitTestVisible" Value="True" />
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                 To="1" BeginTime="0:0:0.06" Duration="0:0:0.16" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                 To="0" Duration="0:0:0.1" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+
+                    <!-- ============ 时间区 ============ -->
+                    <StackPanel VerticalAlignment="Top" Margin="0,9,0,0" IsHitTestVisible="False">
+                        <!-- 状态行:呼吸圆点 + 状态小字 -->
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Center">
+                            <Ellipse Width="5" Height="5"
+                                     Fill="{Binding StateColor}"
+                                     VerticalAlignment="Center"
+                                     Margin="0,1,5,0">
+                                <Ellipse.Triggers>
+                                    <EventTrigger RoutedEvent="Ellipse.Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard RepeatBehavior="Forever">
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                 From="1" To="0.35"
+                                                                 Duration="0:0:1.1" AutoReverse="True">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <SineEase EasingMode="EaseInOut" />
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Ellipse.Triggers>
+                            </Ellipse>
+                            <TextBlock Text="{Binding StateText}"
+                                       FontSize="9"
+                                       Foreground="#8CFFFFFF"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <!-- 大字号时间(青色柔光,等宽数字防跳动) -->
+                        <TextBlock Text="{Binding TimeText}"
+                                   FontFamily="Segoe UI Light"
+                                   FontSize="30"
+                                   FontWeight="Light"
+                                   Foreground="#F2FFFFFF"
+                                   VerticalAlignment="Center"
+                                   Typography.NumeralAlignment="Tabular"
+                                   HorizontalAlignment="Center">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="12" ShadowDepth="0" Opacity="0.65" Color="#18C8FF" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- ============ 极细渐变进度线 ============ -->
+                    <Grid VerticalAlignment="Bottom" Margin="26,0,26,9" Height="2">
+                        <Grid.Clip>
+                            <RectangleGeometry Rect="0,0,212,2" />
+                        </Grid.Clip>
+                        <Border CornerRadius="1" Background="#20FFFFFF" />
+                        <Border CornerRadius="1"
+                                HorizontalAlignment="Left"
+                                Width="212"
+                                RenderTransformOrigin="0,0.5">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#18C8FF" />
+                                    <GradientStop Color="#7C4DFF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="{Binding Progress}" />
+                            </Border.RenderTransform>
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.7" Color="#18C8FF" />
+                            </Border.Effect>
+                        </Border>
+                    </Grid>
+
+                    <!-- ============ 悬停展开操作行 ============ -->
+                    <StackPanel VerticalAlignment="Bottom"
+                                Margin="0,0,0,14"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Center">
+
+                        <!-- 开始 / 暂停 / 继续 -->
+                        <Button Command="{Binding StartPauseCommand}"
+                                Width="34" Height="34"
+                                Margin="0,0,14,0"
+                                ToolTip="{Binding Loc[BtnStart]}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Grid Background="Transparent">
+                                        <Ellipse x:Name="Bg" Fill="#33FFFFFF" Stroke="#22FFFFFF" StrokeThickness="1" />
+                                        <materialDesign:PackIcon Kind="{Binding StartPauseIconKind}"
+                                                                 Width="16" Height="16"
+                                                                 Foreground="#F2FFFFFF"
+                                                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bg" Property="Fill" Value="#5918C8FF" />
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="Bg" Property="Fill" Value="#887C4DFF" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- 重置 -->
+                        <Button Command="{Binding ResetCommand}"
+                                Width="34" Height="34"
+                                Margin="0,0,14,0"
+                                ToolTip="{Binding Loc[BtnReset]}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Grid Background="Transparent">
+                                        <Ellipse x:Name="Bg" Fill="#33FFFFFF" Stroke="#22FFFFFF" StrokeThickness="1" />
+                                        <materialDesign:PackIcon Kind="Restart"
+                                                                 Width="14" Height="14"
+                                                                 Foreground="#D9FFFFFF"
+                                                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bg" Property="Fill" Value="#5918C8FF" />
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="Bg" Property="Fill" Value="#887C4DFF" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- 时长编辑:时 / 分 / 秒,改动即时生效 -->
+                        <Border Width="1" Height="26"
+                                Background="#26FFFFFF"
+                                Margin="2,0,12,0"
+                                VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- 时 -->
+                            <TextBox Text="{Binding Hours, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="30" Height="26"
+                                     TextAlignment="Center"
+                                     FontSize="12"
+                                     Background="#1FFFFFFF"
+                                     Foreground="#F2FFFFFF"
+                                     BorderBrush="#2EFFFFFF"
+                                     CaretBrush="White" />
+                            <TextBlock Text="h" FontSize="10" Foreground="#8CFFFFFF"
+                                       Margin="3,0,8,0" VerticalAlignment="Center" />
+                            <!-- 分 -->
+                            <TextBox Text="{Binding Minutes, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="30" Height="26"
+                                     TextAlignment="Center"
+                                     FontSize="12"
+                                     Background="#1FFFFFFF"
+                                     Foreground="#F2FFFFFF"
+                                     BorderBrush="#2EFFFFFF"
+                                     CaretBrush="White" />
+                            <TextBlock Text="m" FontSize="10" Foreground="#8CFFFFFF"
+                                       Margin="3,0,8,0" VerticalAlignment="Center" />
+                            <!-- 秒 -->
+                            <TextBox Text="{Binding Seconds, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="30" Height="26"
+                                     TextAlignment="Center"
+                                     FontSize="12"
+                                     Background="#1FFFFFFF"
+                                     Foreground="#F2FFFFFF"
+                                     BorderBrush="#2EFFFFFF"
+                                     CaretBrush="White" />
+                            <TextBlock Text="s" FontSize="10" Foreground="#8CFFFFFF"
+                                       Margin="3,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ============ 到点提醒闪烁层(收起 / 展开两种状态都可见) ============ -->
+                <Border BorderThickness="2"
                         BorderBrush="#FFFF5252"
                         Background="#22FF5252"
+                        CornerRadius="30"
                         IsHitTestVisible="False">
                     <Border.Style>
                         <Style TargetType="Border">
