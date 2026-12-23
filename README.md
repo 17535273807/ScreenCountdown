@@ -1,5 +1,7 @@
 # ScreenCountdown
 
+**中文** | [English](README.en.md)
+
 一个常驻屏幕的倒计时小工具，用来提醒自己定时让眼睛休息。
 
 ## 开发目的
